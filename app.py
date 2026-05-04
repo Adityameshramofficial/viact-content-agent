@@ -5,14 +5,22 @@ import json
 import tempfile
 
 import streamlit as st
-from dotenv import load_dotenv
 
-load_dotenv()
+# ── Load secrets (works both locally and on Streamlit Cloud) ──────────────────
+# Local: reads from .env file
+# Streamlit Cloud: reads from the Secrets manager in the dashboard
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
 
-# Merge Streamlit Cloud secrets into os.environ so tools can use get_env()
-for key in ["GOOGLE_API_KEY", "SHEET_ID"]:
-    if key not in os.environ and hasattr(st, "secrets") and key in st.secrets:
-        os.environ[key] = st.secrets[key]
+try:
+    for _k, _v in st.secrets.items():
+        if isinstance(_v, str):
+            os.environ[_k] = _v
+except Exception:
+    pass
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "tools"))
 
